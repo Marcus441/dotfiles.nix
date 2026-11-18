@@ -16,6 +16,18 @@ in
       }:
       let
         inherit (config.terminal) colors colorsRgb;
+        omz = "${pkgs.oh-my-zsh}/share/oh-my-zsh";
+        robbyrussell = pkgs.writeTextFile {
+          name = "robbyrussell-prompt";
+          destination = "/robbyrussell.plugin.zsh";
+          text = ''
+            autoload -U colors && colors
+            setopt prompt_subst
+            source ${omz}/lib/async_prompt.zsh
+            source ${omz}/lib/git.zsh
+            source ${omz}/themes/robbyrussell.zsh-theme
+          '';
+        };
         isLinux = pkgs.stdenv.hostPlatform.isLinux;
 
         dotDir = if isLinux then "${config.xdg.configHome}/zsh" else config.home.homeDirectory;
@@ -35,7 +47,7 @@ in
           defaultKeymap = "emacs";
 
           shellAliases = {
-            nix = "noglob nix";
+            ls = "ls --color=auto -p";
           };
 
           history = {
@@ -104,6 +116,13 @@ in
                 numeric-fd = plain;
               };
           };
+
+          plugins = [
+            {
+              name = "robbyrussell";
+              src = robbyrussell;
+            }
+          ];
 
           initContent = ''
             setopt extended_glob null_glob interactivecomments
