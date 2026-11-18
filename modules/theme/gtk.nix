@@ -16,7 +16,6 @@ _: {
 
       font = {
         name = "Inter";
-        size = 11;
         package = pkgs.inter;
       };
 
