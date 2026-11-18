@@ -14,7 +14,11 @@ _: {
             theme = {
               lightTheme = false;
 
-              selectedLineBgColor = [ "default" ];
+              selectedLineBgColor = [ colors.selectionBackground ];
+              selectedLineFgColor = [
+                colors.selectionForeground
+                "bold"
+              ];
 
               activeBorderColor = [
                 colors.blue
