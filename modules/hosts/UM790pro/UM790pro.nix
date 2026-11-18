@@ -82,7 +82,7 @@ in
       yazi
     ];
 
-    terminal.font.terminalSize = 20;
+    terminal.font.size = 20;
 
     desktop.monitors = [
       {

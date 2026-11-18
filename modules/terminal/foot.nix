@@ -22,7 +22,7 @@ _: {
         in
         lib.concatStringsSep "," fonts;
 
-      fontStr = fontAt font.terminalSize;
+      fontStr = fontAt font.size;
 
       strip = c: lib.removePrefix "#" c;
     in

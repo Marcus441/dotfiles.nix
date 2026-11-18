@@ -36,7 +36,7 @@ in
       apps
     ];
 
-    desktop.font.terminalSize = 20;
+    desktop.font.size = 20;
 
     desktop.monitors = [
       {

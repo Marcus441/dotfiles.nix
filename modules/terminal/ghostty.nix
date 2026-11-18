@@ -20,7 +20,7 @@ _: {
             "DejaVu Sans Mono"
             "Noto Sans Mono"
           ];
-          font-size = font.terminalSize;
+          font-size = font.size;
           font-feature = lib.optionals (!font.ligatures) [
             "-calt"
             "-liga"

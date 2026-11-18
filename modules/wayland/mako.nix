@@ -14,7 +14,7 @@ _: {
           border-size = 2;
           padding = 10;
 
-          font = "${font.name} ${toString font.terminalSize}";
+          font = "${font.name} ${toString font.size}";
 
           ignore-timeout = false;
           max-icon-size = 32;

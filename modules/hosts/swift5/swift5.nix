@@ -37,7 +37,7 @@ in
       laptop
     ];
 
-    desktop.font.terminalSize = 16;
+    desktop.font.size = 16;
     terminal.font.terminalSize = 16;
 
     desktop.monitors = [

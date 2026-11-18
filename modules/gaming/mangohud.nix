@@ -17,7 +17,7 @@ _: {
         ram = true;
         vram = true;
         position = "top-left";
-        font_size = config.desktop.font.terminalSize;
+        font_size = config.desktop.font.size;
         toggle_hud = "Shift_R+F12";
       };
     };

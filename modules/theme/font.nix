@@ -18,7 +18,7 @@ _: {
           default = pkgs.iosevka-bin.override { variant = "SGr-IosevkaFixed"; };
           description = "Package providing the monospace font.";
         };
-        terminalSize = lib.mkOption {
+        size = lib.mkOption {
           type = lib.types.int;
           default = 12;
           description = "Monospace text size, in points.";
@@ -36,7 +36,7 @@ _: {
           default = pkgs.iosevka-bin.override { variant = "SGr-IosevkaTerm"; };
           description = "Package providing the terminal font.";
         };
-        terminalSize = lib.mkOption {
+        size = lib.mkOption {
           type = lib.types.int;
           default = 24;
           description = "Terminal text size, in points.";
