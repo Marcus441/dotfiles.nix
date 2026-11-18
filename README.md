@@ -46,22 +46,22 @@ modules that use them.
 
 ## Aspects
 
-| aspect      | nixos | darwin | homeManager |
-| ----------- | :---: | :----: | :---------: |
-| `core`      |   ✓   |   ✓    |      ✓      |
-| `zsh`       |   ✓   |   ✓    |      ✓      |
-| `dev`       |   ✓   |        |      ✓      |
-| `wayland`   |   ✓   |        |      ✓      |
-| `dwl`       |   ✓   |        |      ✓      |
-| `dwl-bar`   |       |        |      ✓      |
-| `foot`      |       |        |      ✓      |
-| `firefox`   |       |        |      ✓      |
-| `firefox-profile` |   |        |      ✓      |
-| `apps`      |   ✓   |        |      ✓      |
-| `gaming`    |   ✓   |        |      ✓      |
-| `nvidia`    |   ✓   |        |      ✓      |
-| `laptop`    |   ✓   |        |      ✓      |
-| `keychron`  |   ✓   |        |             |
+| aspect            | nixos | darwin | homeManager |
+| ----------------- | :---: | :----: | :---------: |
+| `core`            |   ✓   |   ✓    |      ✓      |
+| `zsh`             |   ✓   |   ✓    |      ✓      |
+| `dev`             |   ✓   |        |      ✓      |
+| `wayland`         |   ✓   |        |      ✓      |
+| `dwl`             |   ✓   |        |      ✓      |
+| `dwl-bar`         |       |        |      ✓      |
+| `foot`            |       |        |      ✓      |
+| `firefox`         |       |        |      ✓      |
+| `firefox-profile` |       |        |      ✓      |
+| `apps`            |   ✓   |        |      ✓      |
+| `gaming`          |   ✓   |        |      ✓      |
+| `nvidia`          |   ✓   |        |      ✓      |
+| `laptop`          |   ✓   |        |      ✓      |
+| `keychron`        |   ✓   |        |             |
 
 `homeManager.core` is cross-platform; Linux-only pieces are guarded with
 `pkgs.stdenv.hostPlatform.isLinux`, so the same home baseline evaluates on a Mac.
@@ -107,7 +107,7 @@ in {
 
   flake.modules.homeManager.box = {
     imports = with inputs.self.modules.homeManager; [core wayland dwl foot];
-    desktop.font.terminalSize = 16;
+    desktop.font.size = 16;
     desktop.monitors = [{name = "eDP-1"; width = 1920; height = 1080;}];
   };
 }
