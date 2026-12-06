@@ -51,12 +51,21 @@ _: {
         };
       };
 
-      config.home.packages = [
-        dwl
-        (pkgs.writeShellScriptBin "dwl-start" ''
-          ${statusFeed}${lib.getExe' dwl "dwl"} -s ${autostart}
-        '')
-      ];
+      config = {
+        home.packages = [
+          dwl
+          (pkgs.writeShellScriptBin "dwl-start" ''
+            ${statusFeed}${lib.getExe' dwl "dwl"} -s ${autostart}
+          '')
+        ];
+
+        systemd.user.targets.dwl-session.Unit = {
+          Description = "dwl compositor session";
+          BindsTo = [ "graphical-session.target" ];
+          Wants = [ "graphical-session-pre.target" ];
+          After = [ "graphical-session-pre.target" ];
+        };
+      };
     };
 
   flake.modules.nixos.dwl =
