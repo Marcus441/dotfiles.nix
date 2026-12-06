@@ -35,6 +35,7 @@ in
       boot.kernelParams = [ "usbcore.autosuspend=-1" ];
       services.udev.extraRules = ''
         ACTION=="add", SUBSYSTEM=="net", KERNEL=="wlan*", RUN+="${lib.getExe pkgs.iw} dev $name set power_save off"
+        ACTION=="add", SUBSYSTEM=="hwmon", ATTR{name}=="k10temp", RUN+="${lib.getExe' pkgs.coreutils "ln"} -sfn /sys$devpath /run/k10temp"
       '';
 
       programs.nix-ld = {
