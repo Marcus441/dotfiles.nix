@@ -7,7 +7,9 @@ _: {
       ...
     }:
     let
+      inherit (lib) mkOption types;
       inherit (config.desktop) font;
+      cfg = config.dwl.status;
 
       somebar = pkgs.somebar.override {
         conf = pkgs.writeText "somebar-config.hpp" ''
@@ -36,8 +38,83 @@ _: {
           };
         '';
       };
+
+      component = fn: fmt: arg: { inherit fn fmt arg; };
+
+      blocks = lib.filter (b: b != [ ]) [
+        (lib.optional (cfg.temperature != null) (component "temp" "Temp: %s °C" cfg.temperature))
+        [ (component "disk_free" "%s" "/") ]
+        (lib.optionals (cfg.wifi != null) [
+          (component "wifi_perc" "W: (%s%%)" cfg.wifi)
+          (component "ipv4" " Leaked IP: %s" cfg.wifi)
+        ])
+        (lib.optional (cfg.ethernet != null) (component "ipv4" "E: %s" cfg.ethernet))
+        (lib.optionals (cfg.battery != null) [
+          (component "battery_state" "%s" cfg.battery)
+          (component "battery_perc" " %s%%" cfg.battery)
+          (component "battery_remaining" " %s" cfg.battery)
+        ])
+        [ (component "load_avg" "Loads: %s" null) ]
+        [ (component "datetime" "%s" "%F %T") ]
+      ];
+
+      cString = s: if s == null then "NULL" else builtins.toJSON s;
+
+      toArg = sep: c: "  { ${c.fn}, ${cString (sep + c.fmt)}, ${cString c.arg} },";
+
+      args = lib.concatLists (
+        lib.imap0 (i: lib.imap0 (j: toArg (if i > 0 && j == 0 then " | " else ""))) blocks
+      );
+
+      slstatus = pkgs.slstatus.override {
+        conf = ''
+          const unsigned int interval = 5000;
+
+          static const char unknown_str[] = "n/a";
+
+          #define MAXLEN 2048
+
+          static const struct arg args[] = {
+          ${lib.concatStringsSep "\n" args}
+          };
+        '';
+      };
+
+      nullableStr =
+        description:
+        mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          inherit description;
+        };
     in
     {
-      dwl.bar = somebar;
+      options.dwl.status = {
+        temperature = nullableStr "Sensor file (millidegrees) shown as the CPU temperature.";
+        wifi = nullableStr "Wireless interface shown in the status.";
+        ethernet = nullableStr "Wired interface shown in the status.";
+        battery = nullableStr "Battery name under /sys/class/power_supply.";
+      };
+
+      config = {
+        dwl.bar = somebar;
+
+        home.packages = [
+          (pkgs.writeShellApplication {
+            name = "somebar-status";
+            runtimeInputs = [
+              slstatus
+              somebar
+            ];
+            text = ''
+              slstatus -s | while IFS= read -r line; do
+                somebar -c status "$line" || true
+              done
+            '';
+          })
+        ];
+
+        desktop.autostart = [ "somebar-status" ];
+      };
     };
 }
