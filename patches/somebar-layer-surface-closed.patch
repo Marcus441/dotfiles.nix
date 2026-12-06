@@ -1,0 +1,15 @@
+--- a/src/bar.cpp
++++ b/src/bar.cpp
+@@ -14,7 +14,11 @@
+ 	[](void* owner, zwlr_layer_surface_v1*, uint32_t serial, uint32_t width, uint32_t height)
+ 	{
+ 		static_cast<Bar*>(owner)->layerSurfaceConfigure(serial, width, height);
+-	}
++	},
++	[](void* owner, zwlr_layer_surface_v1*)
++	{
++		static_cast<Bar*>(owner)->hide();
++	},
+ };
+ const wl_surface_listener Bar::_surfaceListener = {
+ 	.enter = [](void*, wl_surface*, wl_output*) { },

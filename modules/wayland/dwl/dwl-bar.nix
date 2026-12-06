@@ -40,7 +40,10 @@ _: {
           '';
         }).overrideAttrs
           (old: {
-            patches = (old.patches or [ ]) ++ [ ../../../patches/somebar-hidpi.patch ];
+            patches = (old.patches or [ ]) ++ [
+              ../../../patches/somebar-hidpi.patch
+              ../../../patches/somebar-layer-surface-closed.patch
+            ];
           });
 
       component = fn: fmt: arg: { inherit fn fmt arg; };
