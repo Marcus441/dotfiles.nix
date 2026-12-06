@@ -11,33 +11,37 @@ _: {
       inherit (config.desktop) font;
       cfg = config.dwl.status;
 
-      somebar = pkgs.somebar.override {
-        conf = pkgs.writeText "somebar-config.hpp" ''
-          #pragma once
-          #include "common.hpp"
+      somebar =
+        (pkgs.somebar.override {
+          conf = pkgs.writeText "somebar-config.hpp" ''
+            #pragma once
+            #include "common.hpp"
 
-          constexpr bool topbar = false;
+            constexpr bool topbar = false;
 
-          constexpr int paddingX = 10;
-          constexpr int paddingY = 3;
+            constexpr int paddingX = 10;
+            constexpr int paddingY = 3;
 
-          constexpr const char* font = "${font.name} 12";
+            constexpr const char* font = "${font.name} 12";
 
-          constexpr ColorScheme colorInactive = {Color(0xbb, 0xbb, 0xbb), Color(0x22, 0x22, 0x22)};
-          constexpr ColorScheme colorActive = {Color(0xee, 0xee, 0xee), Color(0x00, 0x55, 0x77)};
-          constexpr const char* termcmd[] = {"${lib.getExe pkgs.foot}", nullptr};
+            constexpr ColorScheme colorInactive = {Color(0xbb, 0xbb, 0xbb), Color(0x22, 0x22, 0x22)};
+            constexpr ColorScheme colorActive = {Color(0xee, 0xee, 0xee), Color(0x00, 0x55, 0x77)};
+            constexpr const char* termcmd[] = {"${lib.getExe pkgs.foot}", nullptr};
 
-          static std::vector<std::string> tagNames = {
-            "1", "2", "3",
-            "4", "5", "6",
-            "7", "8", "9",
-          };
+            static std::vector<std::string> tagNames = {
+              "1", "2", "3",
+              "4", "5", "6",
+              "7", "8", "9",
+            };
 
-          constexpr Button buttons[] = {
-            { ClkStatusText, BTN_RIGHT, spawn, {.v = termcmd} },
-          };
-        '';
-      };
+            constexpr Button buttons[] = {
+              { ClkStatusText, BTN_RIGHT, spawn, {.v = termcmd} },
+            };
+          '';
+        }).overrideAttrs
+          (old: {
+            patches = (old.patches or [ ]) ++ [ ../../../patches/somebar-hidpi.patch ];
+          });
 
       component = fn: fmt: arg: { inherit fn fmt arg; };
 

@@ -1,0 +1,143 @@
+--- a/src/bar.cpp
++++ b/src/bar.cpp
+@@ -16,6 +16,15 @@
+ 		static_cast<Bar*>(owner)->layerSurfaceConfigure(serial, width, height);
+ 	}
+ };
++const wl_surface_listener Bar::_surfaceListener = {
++	.enter = [](void*, wl_surface*, wl_output*) { },
++	.leave = [](void*, wl_surface*, wl_output*) { },
++	.preferred_buffer_scale = [](void* owner, wl_surface*, int32_t scale)
++	{
++		static_cast<Bar*>(owner)->setScale(scale);
++	},
++	.preferred_buffer_transform = [](void*, wl_surface*, uint32_t) { },
++};
+ const wl_callback_listener Bar::_frameListener = {
+ 	[](void* owner, wl_callback* cb, uint32_t)
+ 	{
+@@ -111,6 +120,7 @@
+ 		return;
+ 	}
+ 	_surface.reset(wl_compositor_create_surface(compositor));
++	wl_surface_add_listener(_surface.get(), &_surfaceListener, this);
+ 	_layerSurface.reset(zwlr_layer_shell_v1_get_layer_surface(wlrLayerShell,
+ 		_surface.get(), output, ZWLR_LAYER_SHELL_V1_LAYER_BOTTOM, "net.tapesoftware.Somebar"));
+ 	zwlr_layer_surface_v1_add_listener(_layerSurface.get(), &_layerSurfaceListener, this);
+@@ -200,10 +210,29 @@
+ void Bar::layerSurfaceConfigure(uint32_t serial, uint32_t width, uint32_t height)
+ {
+ 	zwlr_layer_surface_v1_ack_configure(_layerSurface.get(), serial);
+-	if (_bufs && width == _bufs->width && height == _bufs->height) {
++	if (_bufs && width == _width && height == _height) {
+ 		return;
+ 	}
+-	_bufs.emplace(width, height, WL_SHM_FORMAT_XRGB8888);
++	_width = width;
++	_height = height;
++	resize();
++}
++
++void Bar::setScale(int scale)
++{
++	if (scale == _scale) {
++		return;
++	}
++	_scale = scale;
++	if (_bufs) {
++		resize();
++	}
++}
++
++void Bar::resize()
++{
++	_bufs.emplace(_width * _scale, _height * _scale, WL_SHM_FORMAT_XRGB8888);
++	wl_surface_set_buffer_scale(_surface.get(), _scale);
+ 	render();
+ }
+ 
+@@ -221,6 +250,7 @@
+ 		)};
+ 	auto painter = wl_unique_ptr<cairo_t> {cairo_create(img.get())};
+ 	_painter = painter.get();
++	cairo_scale(_painter, _scale, _scale);
+ 	pango_cairo_update_context(_painter, _pangoContext.get());
+ 	_x = 0;
+ 
+@@ -232,7 +262,7 @@
+ 
+ 	_painter = nullptr;
+ 	wl_surface_attach(_surface.get(), _bufs->buffer(), 0, 0);
+-	wl_surface_damage(_surface.get(), 0, 0, _bufs->width, _bufs->height);
++	wl_surface_damage(_surface.get(), 0, 0, _width, _height);
+ 	wl_surface_commit(_surface.get());
+ 	_bufs->flip();
+ 	_invalid = false;
+@@ -245,7 +275,7 @@
+ 			tag.state & TagState::Active ? colorActive : colorInactive,
+ 			tag.state & TagState::Urgent);
+ 		renderComponent(tag.component);
+-		auto indicators = std::min(tag.numClients, static_cast<int>(_bufs->height/2));
++		auto indicators = std::min(tag.numClients, static_cast<int>(_height/2));
+ 		for (auto ind = 0; ind < indicators; ind++) {
+ 			auto w = ind == tag.focusedClient ? 7 : 1;
+ 			cairo_move_to(_painter, tag.component.x, ind*2+0.5);
+@@ -261,8 +291,8 @@
+ {
+ 	pango_cairo_update_layout(_painter, _statusCmp.pangoLayout.get());
+ 	beginBg();
+-	auto start = _bufs->width - _statusCmp.width() - paddingX*2;
+-	cairo_rectangle(_painter, _x, 0, _bufs->width-_x+start, _bufs->height);
++	auto start = _width - _statusCmp.width() - paddingX*2;
++	cairo_rectangle(_painter, _x, 0, _width-_x+start, _height);
+ 	cairo_fill(_painter);
+ 
+ 	_x = start;
+@@ -296,7 +326,7 @@
+ 	component.x = _x;
+ 
+ 	beginBg();
+-	cairo_rectangle(_painter, _x, 0, size, _bufs->height);
++	cairo_rectangle(_painter, _x, 0, size, _height);
+ 	cairo_fill(_painter);
+ 	cairo_move_to(_painter, _x+paddingX, paddingY);
+ 
+--- a/src/bar.hpp
++++ b/src/bar.hpp
+@@ -32,6 +32,7 @@
+ class Bar {
+ 	static const zwlr_layer_surface_v1_listener _layerSurfaceListener;
+ 	static const wl_callback_listener _frameListener;
++	static const wl_surface_listener _surfaceListener;
+ 
+ 	wl_unique_ptr<wl_surface> _surface;
+ 	wl_unique_ptr<zwlr_layer_surface_v1> _layerSurface;
+@@ -41,6 +42,8 @@
+ 	BarComponent _layoutCmp, _titleCmp, _statusCmp;
+ 	bool _selected;
+ 	bool _invalid {false};
++	int _scale {1};
++	uint32_t _width {0}, _height {0};
+ 
+ 	// only vaild during render()
+ 	cairo_t* _painter {nullptr};
+@@ -48,6 +51,8 @@
+ 	ColorScheme _colorScheme;
+ 
+ 	void layerSurfaceConfigure(uint32_t serial, uint32_t width, uint32_t height);
++	void setScale(int scale);
++	void resize();
+ 	void render();
+ 	void renderTags();
+ 	void renderStatus();
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -401,7 +401,7 @@
+ void onGlobalAdd(void*, wl_registry* registry, uint32_t name, const char* interface, uint32_t version)
+ {
+ 	auto reg = HandleGlobalHelper { registry, name, interface };
+-	if (reg.handle(compositor, wl_compositor_interface, 4)) return;
++	if (reg.handle(compositor, wl_compositor_interface, std::min(version, 6u))) return;
+ 	if (reg.handle(shm, wl_shm_interface, 1)) return;
+ 	if (reg.handle(wlrLayerShell, zwlr_layer_shell_v1_interface, 4)) return;
+ 	if (reg.handle(xdgOutputManager, zxdg_output_manager_v1_interface, 3)) return;
