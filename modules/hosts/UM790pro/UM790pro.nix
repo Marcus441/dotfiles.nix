@@ -85,6 +85,13 @@ in
 
     terminal.font.size = 20;
 
+    dwl.status = {
+      # hwmon numbering isn't stable; the nixos udev rule above links k10temp here
+      temperature = "/run/k10temp/temp1_input";
+      wifi = "wlan1";
+      ethernet = "enp1s0";
+    };
+
     desktop.monitors = [
       {
         name = "DP-1";
