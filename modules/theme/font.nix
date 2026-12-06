@@ -18,6 +18,13 @@ _: {
           default = pkgs.iosevka-bin.override { variant = "SGr-IosevkaFixed"; };
           description = "Package providing the monospace font.";
         };
+        bar = {
+          size = lib.mkOption {
+            type = lib.types.ints.positive;
+            default = 10;
+            description = "Bar text size, in points.";
+          };
+        };
         size = lib.mkOption {
           type = lib.types.int;
           default = 12;

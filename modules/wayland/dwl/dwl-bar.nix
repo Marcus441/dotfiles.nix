@@ -19,10 +19,10 @@ _: {
 
             constexpr bool topbar = false;
 
-            constexpr int paddingX = 10;
-            constexpr int paddingY = 3;
+            constexpr int paddingX = ${toString config.dwl.barPadding.x};
+            constexpr int paddingY = ${toString config.dwl.barPadding.y};
 
-            constexpr const char* font = "${font.name} 12";
+            constexpr const char* font = "${font.name} ${toString font.bar.size}";
 
             constexpr ColorScheme colorInactive = {Color(0xbb, 0xbb, 0xbb), Color(0x22, 0x22, 0x22)};
             constexpr ColorScheme colorActive = {Color(0xee, 0xee, 0xee), Color(0x00, 0x55, 0x77)};
@@ -99,6 +99,19 @@ _: {
         wifi = nullableStr "Wireless interface shown in the status.";
         ethernet = nullableStr "Wired interface shown in the status.";
         battery = nullableStr "Battery name under /sys/class/power_supply.";
+      };
+
+      options.dwl.barPadding = {
+        x = mkOption {
+          type = types.ints.unsigned;
+          default = 5;
+          description = "Horizontal padding around each bar item, in logical pixels.";
+        };
+        y = mkOption {
+          type = types.ints.unsigned;
+          default = 1;
+          description = "Padding above and below the bar text, in logical pixels.";
+        };
       };
 
       config = {
