@@ -308,11 +308,11 @@
         "nvf": "nvf"
       },
       "locked": {
-        "lastModified": 1796521506,
-        "narHash": "sha256-iN3P1lLdcjXTouPrjIyONIZP7Txyx6mV//WU4+6hIBs=",
+        "lastModified": 1796600809,
+        "narHash": "sha256-9VKfeIRm4BcV6+fv2UsJ5O0MlTu6m30RRJZGEvOLpb0=",
         "owner": "Marcus441",
         "repo": "neovim.nix",
-        "rev": "4656280a41c6ef1d7dba3987634a3c68c55bc628",
+        "rev": "71f6252442c586eb643f49f80fa534732364596f",
         "type": "github"
       },
       "original": {
