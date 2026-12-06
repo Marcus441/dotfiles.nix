@@ -22,8 +22,13 @@ _: {
             buildInputs = (old.buildInputs or [ ]) ++ cfg.buildInputs;
           });
 
+      launchBar = lib.optionalString (cfg.bar != null) ''
+        # an explicit redirect keeps dwl's status pipe instead of /dev/null
+        ${lib.getExe cfg.bar} <&0 &
+      '';
+
       autostart = pkgs.writeShellScript "dwl-autostart" ''
-        exec <&-
+        ${launchBar}exec <&-
         ${dbusUpdateEnv} --systemd \
           WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
         ${systemctl} --user start dwl-session.target
@@ -35,15 +40,13 @@ _: {
         wait
         ${systemctl} --user stop dwl-session.target
       '';
-
-      statusFeed = lib.optionalString (cfg.statusCommand != "") "{ ${cfg.statusCommand}; } | ";
     in
     {
       options.dwl = {
         bar = lib.mkOption {
-          type = lib.types.bool;
-          default = false;
-          description = "Whether dwl is built with the bar patch.";
+          type = lib.types.nullOr lib.types.package;
+          default = null;
+          description = "somebar-style bar launched with dwl's status on stdin.";
         };
 
         patches = lib.mkOption {
@@ -57,20 +60,15 @@ _: {
           default = [ ];
           description = "Extra build inputs the patches need.";
         };
-
-        statusCommand = lib.mkOption {
-          type = lib.types.str;
-          default = "";
-          description = "Command whose stdout feeds the bar status.";
-        };
       };
 
       config = {
         home.packages = [
           dwl
           (pkgs.writeShellScriptBin "dwl-start" ''
+            ${lib.getExe' dwl "dwl"} -s ${autostart}
             # fallback stop for when dwl crashes without signalling the -s child
-            ${statusFeed}{ ${lib.getExe' dwl "dwl"} -s ${autostart}; ${systemctl} --user stop dwl-session.target; }
+            ${systemctl} --user stop dwl-session.target
           '')
         ];
 
