@@ -18,7 +18,8 @@ writeShellScriptBin "ocr-copy" ''
     ]
   }
 
-  text=$(grim -g "$(slurp)" - | tesseract stdin stdout --psm 6 2>/dev/null)
+  region=$(slurp) || exit 0
+  text=$(grim -g "$region" - | tesseract stdin stdout --psm 6 2>/dev/null)
 
   if [ -n "$text" ]; then
     echo "$text" | wl-copy

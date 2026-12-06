@@ -13,6 +13,7 @@ let
   wpctl = lib.getExe' pkgs.wireplumber "wpctl";
   brightnessctl = lib.getExe pkgs.brightnessctl;
   playerctl = lib.getExe pkgs.playerctl;
+  pkill = lib.getExe' pkgs.procps "pkill";
 
   toggleBarKey = lib.optionalString (bar != null) ''
     { MODKEY,                    XKB_KEY_b,      spawn,                     /* super+b       -> toggle bar    */
@@ -94,7 +95,6 @@ in
 
   /* commands, by absolute store path */
   static const char *termcmd[]      = { "${lib.getExe pkgs.foot}", NULL };
-  static const char *ocrcmd[]       = { "${lib.getExe ocr-copy}", NULL };
   static const char *volupcmd[]     = { "${wpctl}", "set-volume", "-l", "1", "@DEFAULT_AUDIO_SINK@", "5%+", NULL };
   static const char *voldncmd[]     = { "${wpctl}", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-", NULL };
   static const char *volmutecmd[]   = { "${wpctl}", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle", NULL };
@@ -110,7 +110,8 @@ in
     { MODKEY,                    XKB_KEY_Return, spawn, {.v = termcmd} },   /* super+enter   -> terminal      */
     { MODKEY,                    XKB_KEY_d,      spawn,                     /* super+d       -> launcher      */
       SHCMD("${config.wmenu.launcher-command}") },
-    { MODKEY,                    XKB_KEY_c,      spawn, {.v = ocrcmd} },    /* super+c       -> OCR to clip   */
+    { MODKEY,                    XKB_KEY_c,      spawn,                     /* super+c       -> OCR to clip   */
+      SHCMD("${pkill} -x slurp || ${lib.getExe ocr-copy}") },
     { MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_s,      spawn,                     /* super+shift+s -> shot (screen) */
       SHCMD("${lib.getExe screenshot}") },
     { 0,                         XKB_KEY_Print,  spawn,                     /* print         -> shot (area)   */
