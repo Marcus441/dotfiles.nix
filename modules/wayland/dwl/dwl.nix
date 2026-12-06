@@ -9,6 +9,10 @@ _: {
     let
       cfg = config.dwl;
 
+      systemctl = lib.getExe' pkgs.systemd "systemctl";
+      dbusUpdateEnv = lib.getExe' pkgs.dbus "dbus-update-activation-environment";
+      sleep = lib.getExe' pkgs.coreutils "sleep";
+
       dwl =
         (pkgs.dwl.override {
           configH = import ./_config-h.nix { inherit config lib pkgs; };
@@ -18,9 +22,19 @@ _: {
             buildInputs = (old.buildInputs or [ ]) ++ cfg.buildInputs;
           });
 
-      autostart = pkgs.writeShellScript "dwl-autostart" (
-        lib.concatMapStrings (c: "${c} &\n") config.desktop.autostart
-      );
+      autostart = pkgs.writeShellScript "dwl-autostart" ''
+        exec <&-
+        ${dbusUpdateEnv} --systemd \
+          WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE
+        ${systemctl} --user start dwl-session.target
+
+        ${lib.concatMapStrings (c: "${c} &\n") config.desktop.autostart}
+        # dwl SIGTERMs this process group on exit; survive it so the stop below runs
+        trap : TERM
+        ${sleep} infinity &
+        wait
+        ${systemctl} --user stop dwl-session.target
+      '';
 
       statusFeed = lib.optionalString (cfg.statusCommand != "") "{ ${cfg.statusCommand}; } | ";
     in
