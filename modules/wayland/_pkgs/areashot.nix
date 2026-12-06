@@ -16,7 +16,8 @@ writeShellScriptBin "areashot" ''
     ]
   }"
   set -o pipefail
-  if grim -g "$(slurp)" - | wl-copy --type image/png; then
+  region=$(slurp) || exit 0
+  if grim -g "$region" - | wl-copy --type image/png; then
     notify-send "Area Screenshot Successful" "Image copied to clipboard"
   else
     notify-send -u critical "Area Screenshot Failed" "grim or slurp returned an error"

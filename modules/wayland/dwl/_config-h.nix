@@ -115,7 +115,7 @@ in
     { MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_s,      spawn,                     /* super+shift+s -> shot (screen) */
       SHCMD("${lib.getExe screenshot}") },
     { 0,                         XKB_KEY_Print,  spawn,                     /* print         -> shot (area)   */
-      SHCMD("${lib.getExe areashot}") },
+      SHCMD("${pkill} -x slurp || ${lib.getExe areashot}") },
     { MODKEY,                    XKB_KEY_v,      spawn,                     /* super+v       -> clipboard     */
       SHCMD("${config.wmenu.cliphist-command}") },
 
