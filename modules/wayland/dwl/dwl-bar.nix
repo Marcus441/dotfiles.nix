@@ -67,6 +67,7 @@ _: {
       );
 
       slstatus = pkgs.slstatus.override {
+        patches = [ ../../../patches/slstatus-nl80211-nested-attrs.patch ];
         conf = ''
           const unsigned int interval = 5000;
 
