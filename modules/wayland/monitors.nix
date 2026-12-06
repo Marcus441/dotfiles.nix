@@ -3,7 +3,6 @@ _: {
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     let
@@ -41,12 +40,14 @@ _: {
         };
       };
 
-      toWlrRandr = m: ''
-        wlr-randr --output ${m.name} \
-          --mode ${toString m.width}x${toString m.height}@${toString m.refresh}Hz \
-          --pos ${toString m.x},${toString m.y} \
-          --scale ${toString m.scale} --on
-      '';
+      toKanshiOutput = m: {
+        criteria = m.name;
+        status = "enable";
+        mode = "${toString m.width}x${toString m.height}@${toString m.refresh}Hz";
+        position = "${toString m.x},${toString m.y}";
+        # kanshi wants a float, the option defaults to int 1
+        scale = m.scale * 1.0;
+      };
 
       names = map (m: m.name) config.desktop.monitors;
     in
@@ -54,7 +55,7 @@ _: {
       options.desktop.monitors = mkOption {
         type = types.listOf monitor;
         default = [ ];
-        description = "Outputs applied with wlr-randr at session start.";
+        description = "Outputs applied by kanshi whenever they connect.";
       };
 
       config = {
@@ -65,15 +66,18 @@ _: {
           }
         ];
 
-        home.packages = [
-          (pkgs.writeShellApplication {
-            name = "session-monitors";
-            runtimeInputs = [ pkgs.wlr-randr ];
-            text = lib.concatMapStringsSep "\n" toWlrRandr config.desktop.monitors;
-          })
-        ];
-
-        desktop.autostart = [ "session-monitors" ];
+        services.kanshi = {
+          enable = config.desktop.monitors != [ ];
+          systemdTarget = "graphical-session.target";
+          settings = [
+            {
+              profile = {
+                name = "default";
+                outputs = map toKanshiOutput config.desktop.monitors;
+              };
+            }
+          ];
+        };
       };
     };
 }

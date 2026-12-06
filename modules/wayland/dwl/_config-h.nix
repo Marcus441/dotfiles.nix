@@ -106,7 +106,7 @@ in
     { "[M]",   monocle },
   };
 
-  /* monitors: runtime layout is applied by session-monitors (modules/wayland/monitors.nix) */
+  /* monitors: runtime layout is applied by kanshi (modules/wayland/monitors.nix) */
   static const MonitorRule monrules[] = {
     /* name  mfact  nmaster  scale  layout       rotate/reflect              x   y */
     { NULL,  0.55f, 1,       1,     &layouts[0], WL_OUTPUT_TRANSFORM_NORMAL, -1, -1 },
