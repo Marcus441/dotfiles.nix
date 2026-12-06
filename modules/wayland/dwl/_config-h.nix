@@ -135,11 +135,11 @@ in
 
   #define MODKEY WLR_MODIFIER_LOGO
 
-  #define TAGKEYS(KEY,SKEY,TAG) \
-    { MODKEY,                    KEY,  view,       {.ui = 1 << TAG} }, \
-    { MODKEY|WLR_MODIFIER_CTRL,  KEY,  toggleview, {.ui = 1 << TAG} }, \
-    { MODKEY|WLR_MODIFIER_SHIFT, SKEY, tag,        {.ui = 1 << TAG} }, \
-    { MODKEY|WLR_MODIFIER_CTRL|WLR_MODIFIER_SHIFT, SKEY, toggletag, {.ui = 1 << TAG} }
+  #define TAGKEYS(KEY,TAG) \
+    { MODKEY,                    KEY, view,       {.ui = 1 << TAG} }, \
+    { MODKEY|WLR_MODIFIER_CTRL,  KEY, toggleview, {.ui = 1 << TAG} }, \
+    { MODKEY|WLR_MODIFIER_SHIFT, KEY, tag,        {.ui = 1 << TAG} }, \
+    { MODKEY|WLR_MODIFIER_CTRL|WLR_MODIFIER_SHIFT, KEY, toggletag, {.ui = 1 << TAG} }
 
   /* helper for spawning shell commands in the pre dwm-5.0 fashion */
   #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
@@ -189,16 +189,16 @@ in
     /* --- tags : super+N view, super+shift+N move --- */
     { MODKEY,                    XKB_KEY_Tab,        view, {0} },        /* super+tab       -> last tag  */
     { MODKEY,                    XKB_KEY_0,          view, {.ui = ~0} }, /* super+0         -> all tags  */
-    { MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_parenright, tag,  {.ui = ~0} }, /* super+shift+0   -> tag all   */
-    TAGKEYS(XKB_KEY_1, XKB_KEY_exclam,      0),
-    TAGKEYS(XKB_KEY_2, XKB_KEY_at,          1),
-    TAGKEYS(XKB_KEY_3, XKB_KEY_numbersign,  2),
-    TAGKEYS(XKB_KEY_4, XKB_KEY_dollar,      3),
-    TAGKEYS(XKB_KEY_5, XKB_KEY_percent,     4),
-    TAGKEYS(XKB_KEY_6, XKB_KEY_asciicircum, 5),
-    TAGKEYS(XKB_KEY_7, XKB_KEY_ampersand,   6),
-    TAGKEYS(XKB_KEY_8, XKB_KEY_asterisk,    7),
-    TAGKEYS(XKB_KEY_9, XKB_KEY_parenleft,   8),
+    { MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_0,          tag,  {.ui = ~0} }, /* super+shift+0   -> tag all   */
+    TAGKEYS(XKB_KEY_1, 0),
+    TAGKEYS(XKB_KEY_2, 1),
+    TAGKEYS(XKB_KEY_3, 2),
+    TAGKEYS(XKB_KEY_4, 3),
+    TAGKEYS(XKB_KEY_5, 4),
+    TAGKEYS(XKB_KEY_6, 5),
+    TAGKEYS(XKB_KEY_7, 6),
+    TAGKEYS(XKB_KEY_8, 7),
+    TAGKEYS(XKB_KEY_9, 8),
 
     /* --- multi-monitor (super+shift+h/l send the window across) --- */
     { MODKEY,                    XKB_KEY_comma,  focusmon, {.i = WLR_DIRECTION_LEFT} },
