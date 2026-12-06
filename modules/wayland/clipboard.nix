@@ -2,7 +2,9 @@ _: {
   flake.modules.homeManager.wayland = { pkgs, ... }: {
     home.packages = [
       pkgs.wl-clipboard
-      pkgs.cliphist
     ];
+    services.cliphist = {
+      enable = true;
+    };
   };
 }
