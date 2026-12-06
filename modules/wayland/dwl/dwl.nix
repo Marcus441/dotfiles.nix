@@ -69,7 +69,8 @@ _: {
         home.packages = [
           dwl
           (pkgs.writeShellScriptBin "dwl-start" ''
-            ${statusFeed}${lib.getExe' dwl "dwl"} -s ${autostart}
+            # fallback stop for when dwl crashes without signalling the -s child
+            ${statusFeed}{ ${lib.getExe' dwl "dwl"} -s ${autostart}; ${systemctl} --user stop dwl-session.target; }
           '')
         ];
 
