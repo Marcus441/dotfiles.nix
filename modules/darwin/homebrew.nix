@@ -2,6 +2,7 @@ _: {
   flake.modules.darwin.apps = {
     homebrew = {
       enable = true;
+      enableZshIntegration = true;
 
       onActivation = {
         autoUpdate = true;
